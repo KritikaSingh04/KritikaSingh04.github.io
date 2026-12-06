@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kritika Singh · Robotics systems, simulation and evaluation</title>
+<meta name="description" content="Portfolio of Kritika Singh: robot simulation and evaluation, a liquid rocket engine, an AI welding cobot dashboard, a data platform, and a Shell Eco-marathon car.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0c0e'/%3E%3Cpath d='M8 24V8m0 9 8-9M11 14l6 10M20 21c1 2 6 2 6-1s-6-3-6-6 5-3 6-1' stroke='%23ff5a1f' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* Design plan
+   1 Subject: one engineer's portfolio for a robotics systems role (data, simulation, evaluation).
+   2 Voice: a mission console. Short lines, real numbers, nothing claimed that was not built.
+   3 Type: Unbounded for display, Instrument Sans for reading, JetBrains Mono for readouts only.
+   4 Color: near-black and bone; one flame orange for action; a cool blue only for live data.
+   5 Layout: numbered sections with a fixed index; work as large alternating rows; ETA lives in a corner drawer.
+   6 Motion: one live thing, a balancing robot you can kick; a slow ticker; nothing else moves unasked. */
+@font-face { font-family: "Unbounded"; src: url("fonts/unbounded-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f2f0ea, #0b0c0e);
+  --surface: light-dark(#ffffff, #131518);
+  --surface-2: light-dark(#e7e4dc, #1b1e22);
+  --ink: light-dark(#111214, #f1efe9);
+  --ink-2: light-dark(#3b3d42, #c4c2bc);
+  --muted: light-dark(#666970, #8b8d93);
+  --line: light-dark(#d3d0c7, #2a2d33);
+  --accent: light-dark(#e04410, #ff5a1f);
+  --accent-ink: light-dark(#b8360a, #ff7a48);
+  --on-accent: #0b0c0e;
+  --data: light-dark(#1769c4, #6cc4ff);
+  --ok: light-dark(#0a8f22, #3ddc6a);
+  --bad: light-dark(#d23b3b, #ff6b6b);
+  --display: "Unbounded", "Arial Black", "Helvetica Neue", sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --rail: 0px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; }
+img { max-width: 100%; height: auto; display: block; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 800; line-height: 1.02; letter-spacing: -0.02em; text-transform: uppercase; }
+.wrap { width: min(1240px, 100% - 40px - var(--rail)); margin-inline: auto; }
+.hud { font: 500 12px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.hud b { color: var(--ink); font-weight: 500; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top-in { display: flex; align-items: center; gap: 20px; height: 56px; padding-inline: 20px; }
+.mark { font: 800 15px var(--display); text-decoration: none; letter-spacing: 0; display: flex; align-items: center; gap: 10px; }
+.mark i { width: 10px; height: 10px; background: var(--accent); display: inline-block; }
+.top .hud { margin-left: 8px; white-space: nowrap; }
+.nav { margin-left: auto; display: flex; gap: 2px; }
+.nav a { text-decoration: none; padding: 6px 11px; font-size: 15px; color: var(--ink-2); }
+.nav a:hover { color: var(--accent-ink); }
+.tbtn { border: 1px solid var(--line); background: none; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer; }
+.tbtn:hover { border-color: var(--ink); }
+.tbtn svg { width: 17px; height: 17px; }
+
+/* side index */
+.rail { display: none; }
+@media (min-width: 1180px) {
+  :root { --rail: 120px; }
+  .rail { display: flex; flex-direction: column; gap: 4px; position: fixed; left: 20px; top: 50%; transform: translateY(-50%); z-index: 20; }
+  .rail a { text-decoration: none; font: 500 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 5px 0; display: flex; gap: 8px; align-items: center; }
+  .rail a::before { content: ""; width: 14px; height: 1px; background: currentColor; transition: width .2s; }
+  .rail a[aria-current="true"] { color: var(--ink); }
+  .rail a[aria-current="true"]::before { width: 30px; background: var(--accent); height: 2px; }
+  .rail a:hover { color: var(--ink); }
+  .rail .count { margin-top: 14px; color: var(--ink); font: 500 12px var(--mono); }
+  main, footer { padding-left: var(--rail); }
+}
+
+/* hero */
+.hero { padding: 56px 0 0; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.hero h1 { font-size: clamp(44px, 11.5vw, 176px); margin: 14px 0 36px; font-weight: 900; letter-spacing: -0.035em; line-height: .92; }
+.hero h1 span { display: block; }
+.hero h1 .out { color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+.role { margin-top: 26px; font: 600 clamp(15px, 1.7vw, 20px)/1.3 var(--display); text-transform: uppercase; letter-spacing: 0; color: var(--accent-ink); }
+.intro { margin-top: 18px; max-width: 54ch; color: var(--ink-2); font-size: 18px; }
+.cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border: 1px solid var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; background: none; cursor: pointer; }
+.btn:hover { background: var(--ink); color: var(--bg); }
+.btn.fill { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.fill:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.btn.sm { padding: 8px 12px; font-size: 14px; }
+.rig { border: 1px solid var(--line); background: var(--surface); }
+.rig-head, .rig-foot { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; flex-wrap: wrap; }
+.rig-head { border-bottom: 1px solid var(--line); }
+.rig-foot { border-top: 1px solid var(--line); align-items: center; }
+.rig canvas { display: block; width: 100%; aspect-ratio: 16 / 10; cursor: pointer; touch-action: none; }
+.rig p { padding: 0 14px 14px; font-size: 14.5px; color: var(--muted); }
+.live::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--ok); border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--line); margin-top: 56px; }
+.stat { padding: 20px 20px 22px; border-left: 1px solid var(--line); }
+.stat:first-child { border-left: 0; padding-left: 0; }
+.stat b { display: block; font: 800 clamp(22px, 2.6vw, 34px)/1.1 var(--display); }
+.stat span { font-size: 14.5px; color: var(--muted); }
+
+/* ticker */
+.ticker { overflow: hidden; border-bottom: 1px solid var(--line); padding: 12px 0; }
+.ticker div { display: flex; gap: 34px; width: max-content; animation: tick 60s linear infinite; font: 600 13px var(--display); text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+.ticker span::after { content: "+"; color: var(--accent); margin-left: 34px; }
+@keyframes tick { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker div { animation: none; } html { scroll-behavior: auto; } }
+
+/* sections */
+section { scroll-margin-top: 56px; }
+.sec { padding: 110px 0 0; }
+.sec-head { display: grid; grid-template-columns: auto 1fr; gap: 6px 24px; align-items: end; border-bottom: 1px solid var(--line); padding-bottom: 22px; margin-bottom: 8px; }
+.sec-head .hud { grid-column: 1 / -1; }
+.sec-head h2 { font-size: clamp(32px, 6vw, 76px); }
+.sec-head p { color: var(--ink-2); max-width: 50ch; justify-self: end; font-size: 17px; }
+
+/* work rows */
+.work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px; padding: 48px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.work:nth-of-type(even) .shot { order: -1; }
+.work .no { font: 500 13px var(--mono); color: var(--accent-ink); letter-spacing: .06em; }
+.work h3 { font-size: clamp(26px, 3.6vw, 44px); margin-top: 10px; }
+.work .one { margin-top: 14px; font-size: 19px; color: var(--ink); max-width: 46ch; }
+.work ul { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; color: var(--ink-2); font-size: 16px; }
+.work li { padding-left: 20px; position: relative; }
+.work li::before { content: ""; position: absolute; left: 0; top: .62em; width: 9px; height: 2px; background: var(--accent); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+.tags span { font: 500 12px var(--mono); border: 1px solid var(--line); padding: 3px 8px; color: var(--ink-2); }
+.links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.shot { border: 1px solid var(--line); background: var(--surface); display: block; text-decoration: none; }
+.shot img { width: 100%; height: auto; }
+.shot figcaption, .cap { padding: 9px 12px; border-top: 1px solid var(--line); }
+figure { margin: 0; }
+.shot.pair { display: grid; grid-template-columns: 1fr 1fr; }
+.shot.pair img { aspect-ratio: 4 / 3; object-fit: cover; object-position: top left; height: 100%; }
+.shot.pair img + img { border-left: 1px solid var(--line); }
+.shot.pair .cap { grid-column: 1 / -1; }
+.badge { display: inline-block; font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .05em; padding: 3px 8px; background: var(--accent); color: var(--on-accent); margin-left: 10px; vertical-align: middle; }
+.placeholder { aspect-ratio: 16 / 9; display: grid; place-items: center; padding: 24px; background: repeating-linear-gradient(135deg, transparent 0 14px, var(--surface-2) 14px 15px); }
+.flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; font: 500 13px var(--mono); }
+.flow span { border: 1px solid var(--ink-2); padding: 8px 10px; background: var(--surface); }
+.flow i { color: var(--accent); font-style: normal; }
+.more { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-bottom: 1px solid var(--line); }
+.more div { padding: 26px 22px 30px; border-left: 1px solid var(--line); }
+.more div:first-child { border-left: 0; padding-left: 0; }
+.more h4 { margin: 8px 0 8px; font: 700 15px/1.25 var(--display); text-transform: uppercase; }
+.more p { font-size: 15px; color: var(--ink-2); }
+
+/* rocket */
+.rk-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; padding: 40px 0; }
+.rk-top p { color: var(--ink-2); }
+.rk-top p + p { margin-top: 14px; }
+.rk-top .big { font-size: 21px; color: var(--ink); }
+.status { border: 1px solid var(--accent); padding: 16px 18px; margin-top: 20px; }
+.status b { color: var(--accent-ink); }
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); align-self: start; }
+.nums div { padding: 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.nums div:nth-child(3n) { border-right: 0; }
+.nums div:nth-last-child(-n+3) { border-bottom: 0; }
+.nums b { display: block; font: 800 clamp(18px, 2vw, 26px)/1.15 var(--display); }
+.nums span { font-size: 13.5px; color: var(--muted); }
+.figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.fig { border: 1px solid var(--line); background: var(--surface); }
+.fig img { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: contain; background: #fff; }
+.fig.dark img { background: #2e2e2e; }
+.fig div { padding: 14px 16px 16px; border-top: 1px solid var(--line); }
+.fig h4 { margin: 0 0 4px; font: 700 15px var(--display); text-transform: uppercase; }
+.fig p { font-size: 15px; color: var(--ink-2); }
+.credit { margin-top: 20px; font-size: 15px; color: var(--muted); }
+
+/* about */
+.about { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; padding: 40px 0 0; }
+.about .big { font-size: 22px; line-height: 1.45; }
+.about p + p { margin-top: 16px; color: var(--ink-2); }
+.tl { display: grid; gap: 0; margin-top: 28px; border-top: 1px solid var(--line); }
+.tl div { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.tl b { display: block; }
+.tl span { color: var(--ink-2); font-size: 15.5px; }
+.skills { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.skills div { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.skills p { margin-top: 6px; color: var(--ink-2); font-size: 16px; }
+.eta-inline { margin-top: 24px; display: flex; gap: 14px; align-items: center; border: 1px solid var(--line); padding: 10px; background: var(--surface); width: 100%; text-align: left; cursor: pointer; }
+.eta-inline:hover { border-color: var(--accent); }
+.eta-inline img { width: 92px; height: 64px; object-fit: cover; }
+.eta-inline b { display: block; }
+.eta-inline span { font-size: 14.5px; color: var(--muted); }
+
+/* contact */
+.contact { padding: 120px 0 60px; }
+.contact a.mail { display: block; font: 900 clamp(22px, 5.2vw, 72px)/1.05 var(--display); text-decoration: none; letter-spacing: -0.03em; overflow-wrap: anywhere; margin-top: 16px; }
+.contact a.mail:hover { color: var(--accent-ink); }
+.contact .cta { margin-top: 30px; }
+footer { border-top: 1px solid var(--line); padding: 20px 0 90px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* ETA corner + drawer */
+.corner { position: fixed; right: 16px; bottom: 16px; z-index: 25; display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; background: var(--ink); color: var(--bg); border: 0; cursor: pointer; text-align: left; box-shadow: 0 6px 24px rgb(0 0 0 / .3); }
+.corner:hover { background: var(--accent); color: var(--on-accent); }
+.corner img { width: 54px; height: 40px; object-fit: cover; }
+.corner b { display: block; font: 700 12px var(--display); text-transform: uppercase; }
+.corner span { font: 500 11px var(--mono); opacity: .8; }
+dialog.drawer { margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(520px, 100vw); max-width: none; border: 0; border-left: 1px solid var(--line); padding: 0; background: var(--bg); color: var(--ink); overflow-y: auto; }
+dialog.drawer::backdrop { background: rgb(0 0 0 / .6); }
+.dr-head { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: var(--bg); border-bottom: 1px solid var(--line); z-index: 1; }
+.dr-body { padding: 24px 20px 40px; display: grid; gap: 18px; }
+.dr-body h2 { font-size: 34px; }
+.dr-body p { color: var(--ink-2); }
+.dr-body ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; color: var(--ink-2); }
+.dr-body li { padding-left: 20px; position: relative; }
+.dr-body li::before { content: ""; position: absolute; left: 0; top: .62em; width: 9px; height: 2px; background: var(--accent); }
+.dr-body figure { border: 1px solid var(--line); }
+
+/* responsive */
+@media (max-width: 960px) {
+  .hero-grid, .work, .rk-top, .about { grid-template-columns: 1fr; }
+  .work:nth-of-type(even) .shot { order: 0; }
+  .sec-head { grid-template-columns: 1fr; }
+  .sec-head p { justify-self: start; }
+  .more { grid-template-columns: 1fr 1fr; }
+  .more div:nth-child(3) { border-left: 0; padding-left: 0; }
+  .more div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .top .hud { display: none; }
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .wrap { width: calc(100% - 32px); }
+  .nav a:not(.keep) { display: none; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stat:nth-child(3) { border-left: 0; padding-left: 0; }
+  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .figs, .more { grid-template-columns: 1fr; }
+  .more div { border-left: 0; padding-left: 0; border-bottom: 1px solid var(--line); }
+  .more div:last-child { border-bottom: 0; }
+  .nums { grid-template-columns: 1fr 1fr; }
+  .nums div:nth-child(3n) { border-right: 1px solid var(--line); }
+  .nums div:nth-child(2n) { border-right: 0; }
+  .nums div:nth-last-child(-n+3) { border-bottom: 1px solid var(--line); }
+  .nums div:nth-last-child(-n+2) { border-bottom: 0; }
+  .tl div { grid-template-columns: 1fr; gap: 2px; }
+  .sec { padding-top: 80px; }
+  .corner span span { display: none; }
+  .hero { padding-top: 36px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="mark" href="#home"><i></i>KS</a>
+    <span class="hud">19.0760&deg; N 72.8777&deg; E · Mumbai <b id="clock">--:--:--</b> IST</span>
+    <nav class="nav" aria-label="Sections">
+      <a class="keep" href="#work">Work</a>
+      <a href="#rocket">Rocket</a>
+      <a href="#about">About</a>
+      <a class="keep" href="#contact">Contact</a>
+    </nav>
+    <button class="tbtn" id="theme" type="button" aria-label="Switch colour theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="rail" aria-label="Page index">
+  <a href="#home" data-i="1">01 Home</a>
+  <a href="#work" data-i="2">02 Work</a>
+  <a href="#rocket" data-i="3">03 Rocket</a>
+  <a href="#about" data-i="4">04 About</a>
+  <a href="#contact" data-i="5">05 Contact</a>
+  <span class="count" id="count">01 / 05</span>
+</nav>
+
+<main>
+<section class="hero" id="home">
+  <div class="wrap">
+    <p class="hud">Portfolio · 2026 · Mechanical engineering + data science</p>
+    <h1><span>Kritika</span><span class="out">Singh</span></h1>
+    <div class="hero-grid">
+      <div>
+        <p class="role" style="margin-top:0">Robotics systems: data, simulation, evaluation</p>
+        <p class="intro">I build things, simulate them, then try to break them and keep the evidence. A robot test bench, a liquid rocket engine design, a fuel-efficiency race car, and the data pipelines to measure all of it.</p>
+        <div class="cta">
+          <a class="btn fill" href="#work">See the work</a>
+          <a class="btn" href="https://github.com/KritikaSingh04" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+      <div class="rig">
+        <div class="rig-head hud"><span class="live"><b>Live simulation</b> · self-balancing robot, LQR</span><span id="rig-tilt">tilt 0.0&deg;</span></div>
+        <canvas id="rig" role="img" aria-label="A two-wheeled robot balancing upright. Kicking it makes it lean, then recover or fall."></canvas>
+        <div class="rig-foot">
+          <span class="hud">Kicks <b id="k-n">0</b> · recovered <b id="k-ok">0</b> · fell <b id="k-bad">0</b></span>
+          <button class="btn sm" id="kick" type="button">Kick it</button>
+        </div>
+        <p>Tap the robot to kick it; hold longer for a harder kick. A gentle kick it shrugs off; a full 18 N kick is more than its motors can correct, and it falls. Finding exactly where that limit is, with numbers, is what my project Kinetica does.</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>3 robots</b><span>simulated and batch-tested in Kinetica</span></div>
+      <div class="stat"><b>12 labs</b><span>robotics and AI experiments in RoboLab</span></div>
+      <div class="stat"><b>700 N</b><span>rocket engine design, validated three ways</span></div>
+      <div class="stat"><b>Shell Eco-marathon</b><span>engineer and driver, Team ETA</span></div>
+    </div>
+  </div>
+  <div class="ticker" aria-hidden="true"><div id="ticker"></div></div>
+</section>
+
+<section class="sec" id="work">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="hud">02 · Selected work</span>
+      <h2>Work</h2>
+      <p>Five projects. Each one links to code you can read or a site you can open.</p>
+    </div>
+
+    <article class="work">
+      <div>
+        <span class="no">01 · Robotics · simulation and evaluation</span>
+        <h3>Kinetica</h3>
+        <p class="one">A robot test bench in the browser. It asks how often a robot works, and how it fails when it doesn't.</p>
+        <ul>
+          <li>Three simulated robots: a PID line follower, a camera-guided pick-and-place arm, and an LQR self-balancer.</li>
+          <li>Batch trials with randomised sensor noise, delay and motor mismatch. Every trial runs from a seed, so any failure replays exactly.</li>
+          <li>Results from the bench: P-only steering starts losing the line near 0.4 m/s while PD holds about 98% of laps at 0.7 m/s; LQR recovers from kicks that knock PD over.</li>
+          <li>Ideal versus realistic switch shows the sim-to-real gap; the engine is covered by automated tests.</li>
+        </ul>
+        <div class="tags"><span>JavaScript</span><span>Canvas</span><span>PID</span><span>LQR</span><span>Inverse kinematics</span><span>Monte Carlo</span></div>
+        <div class="links"><a class="btn fill sm" href="https://kritikasingh04.github.io/kinetica/" target="_blank" rel="noopener">Open Kinetica</a><a class="btn sm" href="https://github.com/KritikaSingh04/kinetica" target="_blank" rel="noopener">Code</a></div>
+      </div>
+      <a class="shot" href="https://kritikasingh04.github.io/kinetica/" target="_blank" rel="noopener"><figure><img src="img/kinetica.jpg" width="1400" height="766" alt="Kinetica home page: a line-following robot on a track above a strip of 100 pass and fail trial results" loading="lazy"><figcaption class="hud">Kinetica · 100 randomised laps, 89 passed</figcaption></figure></a>
+    </article>
+
+    <article class="work">
+      <div>
+        <span class="no">02 · Robotics · interactive lab course</span>
+        <h3>RoboLab</h3>
+        <p class="one">Twelve robotics and AI lab experiments, each rebuilt as a simulation where every number is computed live from the maths on the page.</p>
+        <ul>
+          <li>Kinematics and dynamics: screw transformation, SCARA forward kinematics with DH parameters, 3-DOF inverse kinematics, trajectory planning, dynamics checked against ADAMS data.</li>
+          <li>AI: fuzzy logic, a neural network, linear regression running real Python in the browser, k-means.</li>
+          <li>Mobile robots: obstacle avoidance, a PID line follower, a pick-and-place pipeline.</li>
+          <li>Each experiment follows aim, theory, simulation, results, conclusion.</li>
+        </ul>
+        <div class="tags"><span>React</span><span>TypeScript</span><span>Three.js</span><span>Pyodide</span><span>KaTeX</span><span>Vitest</span></div>
+        <div class="links"><a class="btn fill sm" href="https://kritikasingh04.github.io/RoboLab/" target="_blank" rel="noopener">Open RoboLab</a><a class="btn sm" href="https://github.com/KritikaSingh04/RoboLab" target="_blank" rel="noopener">Code</a></div>
+      </div>
+      <a class="shot" href="https://kritikasingh04.github.io/RoboLab/" target="_blank" rel="noopener"><figure><img src="img/robolab.jpg" width="1280" height="800" alt="RoboLab home page listing robotics experiments such as screw transformation, SCARA kinematics and inverse kinematics" loading="lazy"><figcaption class="hud">RoboLab · 12 experiments, 5 modules</figcaption></figure></a>
+    </article>
+
+    <article class="work">
+      <div>
+        <span class="no">03 · Industrial AI · cobot welding</span>
+        <h3>WeBotAI <span class="badge">ASME Hackathon 2026 finalist</span></h3>
+        <p class="one">A dashboard for adaptive robot welding: it watches the seam, predicts weld quality and adjusts the welding parameters as conditions change.</p>
+        <ul>
+          <li>Live operator console with seam-tracking telemetry and heat-input calculation.</li>
+          <li>Reinforcement-learning loop (actor-critic) that adapts voltage, current and travel speed when the joint gap changes.</li>
+          <li>Multi-objective optimiser with a Pareto front; cobot kinematics telemetry with torque safety gauges.</li>
+          <li>Model benchmarking across gradient boosting, random forest and decision tree, with SHAP explanations.</li>
+        </ul>
+        <div class="tags"><span>Next.js</span><span>FastAPI</span><span>scikit-learn</span><span>SHAP</span><span>Recharts</span></div>
+        <div class="links"><a class="btn sm" href="https://github.com/KritikaSingh04/WeBotAI" target="_blank" rel="noopener">Code</a></div>
+      </div>
+      <a class="shot" href="https://github.com/KritikaSingh04/WeBotAI" target="_blank" rel="noopener"><figure><img src="img/webot.jpg" width="1140" height="718" alt="WeBotAI reinforcement learning screen showing a closed-loop inference pipeline and a parameter adaptation timeline" loading="lazy"><figcaption class="hud">WeBotAI · RL adaptation engine</figcaption></figure></a>
+    </article>
+
+    <article class="work">
+      <div>
+        <span class="no">04 · Data engineering · analytics</span>
+        <h3>D2C analytics platform</h3>
+        <p class="one">An end-to-end data platform on 100k real e-commerce orders: load, clean, model, check, schedule, visualise, and ask questions in plain English.</p>
+        <ul>
+          <li>Python loads raw data into BigQuery; 11 SQL models build staging, core and mart layers.</li>
+          <li>Six data-quality checks gate the pipeline; Airflow runs it on a schedule.</li>
+          <li>Metabase dashboard for revenue, cohort retention and category performance.</li>
+          <li>"Ask the Data": a chat app that turns a question into safe, read-only SQL, with an accuracy test set.</li>
+        </ul>
+        <div class="tags"><span>BigQuery</span><span>SQL</span><span>Airflow</span><span>Docker</span><span>Metabase</span><span>Streamlit</span></div>
+        <div class="links"><a class="btn sm" href="https://github.com/KritikaSingh04/d2c-ecommerce-analytics" target="_blank" rel="noopener">Code and 55-second video</a></div>
+      </div>
+      <a class="shot pair" href="https://github.com/KritikaSingh04/d2c-ecommerce-analytics" target="_blank" rel="noopener"><img src="img/d2c-dashboard.jpg" width="1367" height="1400" alt="Metabase dashboard with revenue, orders and retention charts" loading="lazy"><img src="img/d2c-ask.jpg" width="1400" height="780" alt="Ask the Data chat app answering a question with a chart" loading="lazy"><span class="cap hud">Dashboard · Ask the Data</span></a>
+    </article>
+
+    <article class="work">
+      <div>
+        <span class="no">05 · Machine learning · fraud detection</span>
+        <h3>MarketShield</h3>
+        <p class="one">Several fraud detectors behind one API: deepfake images, scam text and suspicious links, combined into a single risk score that explains itself.</p>
+        <ul>
+          <li>EfficientNet-B4 for image analysis, NLP for scam text, XGBoost to combine the signals.</li>
+          <li>FastAPI workflow that returns the score together with the reasons behind it.</li>
+        </ul>
+        <div class="tags"><span>Python</span><span>EfficientNet-B4</span><span>XGBoost</span><span>NLP</span><span>FastAPI</span></div>
+        <div class="links"><span class="hud" style="align-self:center">Code is being published to GitHub</span></div>
+      </div>
+      <div class="shot"><div class="placeholder"><div class="flow" role="img" aria-label="Image, text and link detectors feed XGBoost, which returns an explained risk score"><span>Image</span><span>Text</span><span>Link</span><i>&rarr;</i><span>XGBoost</span><i>&rarr;</i><span>Risk score + reasons</span></div></div><div class="cap hud">MarketShield · how the pieces connect</div></div>
+    </article>
+
+    <div class="more">
+      <div><span class="hud">Also built</span><h4>RL policy evaluation</h4><p>DQN and PPO agents in Stable-Baselines3 with FinBERT sentiment features, judged against benchmark and risk metrics.</p></div>
+      <div><span class="hud">Ongoing</span><h4>Real-time fraud scoring</h4><p>A Kafka and Redis streaming pipeline with XGBoost and SHAP, aiming to score in under 100 ms.</p></div>
+      <div><span class="hud">Also built</span><h4>Pressure vessel FEA</h4><p>Hand calculations to ASME Section VIII checked against FEA, with fabrication drawings and weld details.</p></div>
+      <div><span class="hud">Planned next</span><h4>Manipulation benchmark</h4><p>A research plan: evaluate arm policies in MuJoCo and Isaac Sim on task success, trajectory error and repeatability.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="rocket">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="hud">03 · Final-year project · ongoing</span>
+      <h2>Rocket engine</h2>
+      <p>A 700 N liquid bipropellant engine, designed from the thrust number down to the valve list.</p>
+    </div>
+    <div class="rk-top">
+      <div>
+        <p class="big">Ethanol and nitrous oxide, 30 bar chamber pressure, built to be test-fired on the ground. The design was done twice wherever possible, once by hand and once with a tool, and the two were compared.</p>
+        <p>The chamber and nozzle were sized from NASA CEA chemistry and checked in RPA: hand and tool geometry agree within 2%. The nozzle is an 80% Rao bell. A pintle injector was sized in a Python notebook. The chamber uses an S-glass phenolic liner inside a stainless shell, checked with transient-thermal and structural FEA in ANSYS.</p>
+        <p>The part I like most: the team wrote its own axisymmetric method-of-characteristics solver to check the nozzle independently. Exit Mach matches RPA within 0.9%, and the flow field shows no internal shock.</p>
+        <div class="status"><b>Status, stated plainly:</b> the design, analysis, test stand and feed system are complete on paper. Drawings are with the manufacturer and valves are being finalised. The engine has not been built or fired yet; hot fire is the next step.</div>
+        <p class="credit">Team of four: Jasleen Kaur, Kritika Singh, Maithili Phatak, Rabiya Darvesh. Guide: Dr. Shailesh Nikam. External mentor: Rishikesh Bhindate. My work covers SolidWorks models, CFD and thermal-structural FEA.</p>
+      </div>
+      <div class="nums">
+        <div><b>700 N</b><span>design thrust</span></div>
+        <div><b>30 bar</b><span>chamber pressure</span></div>
+        <div><b>3145 K</b><span>chamber temperature</span></div>
+        <div><b>627 N</b><span>predicted delivered thrust</span></div>
+        <div><b>209 s</b><span>predicted specific impulse</span></div>
+        <div><b>14.07 mm</b><span>throat diameter</span></div>
+        <div><b>0.9%</b><span>exit Mach, own solver vs RPA</span></div>
+        <div><b>1.85</b><span>shell factor of safety</span></div>
+        <div><b>294 K</b><span>shell stays near ambient</span></div>
+      </div>
+    </div>
+    <div class="figs">
+      <figure class="fig"><img src="img/rocket-moc.jpg" width="1726" height="872" alt="Mach number field through the nozzle bell from the method-of-characteristics solver, with plots comparing wall, axis and one-dimensional predictions" loading="lazy"><div><h4>Flow field from our own solver</h4><p>Mach number through the bell. Smooth everywhere, no internal shock; wall, axis and 1-D agree at the exit to about 1%.</p></div></figure>
+      <figure class="fig"><img src="img/rocket-net.jpg" width="1796" height="900" alt="Characteristic net diagrams: a textbook planar nozzle and the same method run on the real Rao contour" loading="lazy"><div><h4>Characteristic net</h4><p>First the textbook construction, then the full axisymmetric solver on the real contour, checked three ways.</p></div></figure>
+      <figure class="fig dark"><img src="img/rocket-fea.jpg" width="1266" height="588" alt="ANSYS transient thermal result showing a hot liner face and a cool outer shell" loading="lazy"><div><h4>The liner takes the heat</h4><p>After a 9 s burn the liner face reaches 2970 K while the steel shell stays near 294 K, so it keeps its strength.</p></div></figure>
+      <figure class="fig"><img src="img/rocket-stand.jpg" width="1260" height="988" alt="CAD model of a horizontal test stand made of aluminium T-slot extrusion with numbered parts" loading="lazy"><div><h4>Static test stand</h4><p>T-slot frame with a 5 t load cell and rollers so all thrust reaches the cell. 0.6 mm deflection at a 50 kN load case.</p></div></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="about">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="hud">04 · About</span>
+      <h2>About</h2>
+      <p>Final-year mechanical engineering student at KJ Somaiya, Mumbai, with a minor in data science.</p>
+    </div>
+    <div class="about">
+      <div>
+        <p class="big">I started with hardware: suspension and steering in SolidWorks, CNC machining, and assembling a car I then drove at the Shell Eco-marathon. The data science minor gave me the other half: simulation, machine learning and careful measurement.</p>
+        <p>What I want to do sits where the two meet: testing robots in simulation, comparing simulation with reality, and building evaluations that give the same answer twice.</p>
+        <button class="eta-inline" type="button" data-eta>
+          <img src="img/eta-driver.jpg" width="956" height="608" alt="" loading="lazy">
+          <span><b>Team ETA · Shell Eco-marathon</b><span>Vehicle dynamics engineer and driver. Open the photos.</span></span>
+        </button>
+        <div class="tl">
+          <div><span class="hud">2023 – 2027</span><span><b>B.Tech, Mechanical Engineering</b>KJ Somaiya School of Engineering, Somaiya Vidyavihar University. CGPA 8.92. Minor in Data Science, 9.81.</span></div>
+          <div><span class="hud">Jun – Aug 2026</span><span><b>Analyst Intern, DTDC Express</b>Cleaned and validated operations data; built Tableau and Power BI dashboards for logistics KPIs.</span></div>
+          <div><span class="hud">Sep 2023 – Jan 2025</span><span><b>Vehicle Dynamics Engineer, Team ETA</b>Suspension and steering from concept to CAD; machining, fabrication and assembly; team engineer and driver at the Shell Eco-marathon.</span></div>
+          <div><span class="hud">Also</span><span><b>ASME Hackathon 2026 finalist</b>Creative Head of the Mechanical Engineering Students' Association 2025–26. University basketball team, AIU tournament. Google Data Analytics certificate.</span></div>
+        </div>
+      </div>
+      <div class="skills">
+        <div><span class="hud">Simulation and control</span><p>Physics-based simulation, PID, LQR, kinematics, Monte Carlo testing, reinforcement learning (DQN, PPO), Stable-Baselines3</p></div>
+        <div><span class="hud">Mechanical</span><p>SolidWorks, FEM/FEA, CFD, ANSYS, vehicle dynamics, suspension and steering design, CNC machining, fabrication, Arduino and sensors</p></div>
+        <div><span class="hud">Programming</span><p>Python, NumPy, Pandas, SQL, JavaScript, scikit-learn, PyTorch, XGBoost</p></div>
+        <div><span class="hud">Data and evaluation</span><p>Data cleaning and validation, benchmarking, SHAP, BigQuery, Airflow, Docker, FastAPI, PostgreSQL, Kafka, Redis</p></div>
+        <div><span class="hud">Dashboards</span><p>Metabase, Streamlit, Power BI, Tableau, Excel</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <span class="hud">05 · Contact · Mumbai, India</span>
+    <a class="mail" href="mailto:kritika.singh2432@gmail.com">kritika.singh2432<wbr>@gmail.com</a>
+    <div class="cta">
+      <a class="btn fill" href="mailto:kritika.singh2432@gmail.com">Email me</a>
+      <a class="btn" href="https://github.com/KritikaSingh04" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap hud"><span>Kritika Singh · 2026</span><span>Designed and built as one HTML page</span></div>
+</footer>
+
+<button class="corner" type="button" data-eta aria-haspopup="dialog">
+  <img src="img/eta-grid.jpg" width="1376" height="718" alt="">
+  <span><b>Team ETA</b><span>Shell Eco-marathon · photos</span></span>
+</button>
+
+<dialog class="drawer" id="eta" aria-labelledby="eta-title">
+  <div class="dr-head"><span class="hud">Team ETA · Sep 2023 – Jan 2025</span><button class="btn sm" type="button" id="eta-close">Close</button></div>
+  <div class="dr-body">
+    <h2 id="eta-title">Team ETA</h2>
+    <p>Team ETA is KJ Somaiya's student team that designs and builds ultra-fuel-efficient cars for the Shell Eco-marathon. I was a vehicle dynamics engineer and one of the drivers, and represented India at the event.</p>
+    <ul>
+      <li>Designed the suspension and steering systems in SolidWorks, from concept to final CAD.</li>
+      <li>Worked on CNC machining, fabrication and full vehicle assembly.</li>
+      <li>Wired and tested Arduino sensors and motors.</li>
+      <li>Drove the car on track.</li>
+    </ul>
+    <figure><img src="img/eta-driver.jpg" width="956" height="608" alt="Kritika in a blue racing suit kneeling beside the team's car, number 17" loading="lazy"><figcaption class="cap hud">With the car I helped build and drove</figcaption></figure>
+    <figure><img src="img/eta-team.jpg" width="1400" height="1348" alt="Collage from Shell Eco-marathon 2024 at Pertamina Mandalika International Circuit: the team with the Indian flag and the car on track" loading="lazy"><figcaption class="cap hud">Shell Eco-marathon 2024 · Pertamina Mandalika International Circuit, Indonesia</figcaption></figure>
+    <figure><img src="img/eta-grid.jpg" width="1376" height="718" alt="Three eco-marathon cars lined up on the starting grid" loading="lazy"><figcaption class="cap hud">On the grid</figcaption></figure>
+  </div>
+</dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const root = document.documentElement;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* clock */
+const clock = $('#clock');
+const tickClock = () => { clock.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour12: false }); };
+tickClock(); setInterval(tickClock, 1000);
+
+/* ticker */
+const words = ['Simulation', 'Evaluation', 'Control', 'PID', 'LQR', 'Kinematics', 'Monte Carlo', 'SolidWorks', 'FEA', 'CFD', 'Python', 'SQL', 'Reinforcement learning', 'Data validation'];
+$('#ticker').innerHTML = [...words, ...words].map(w => `<span>${w}</span>`).join('');
+
+/* section index */
+const railLinks = [...document.querySelectorAll('.rail a')];
+const secs = railLinks.map(a => document.querySelector(a.getAttribute('href')));
+function onScroll() {
+  const y = scrollY + innerHeight * 0.35; let cur = 0;
+  secs.forEach((s, i) => { if (s.offsetTop <= y) cur = i; });
+  if (innerHeight + scrollY >= document.body.scrollHeight - 4) cur = secs.length - 1;
+  railLinks.forEach((a, i) => a.setAttribute('aria-current', String(i === cur)));
+  $('#count').textContent = `0${cur + 1} / 0${secs.length}`;
+}
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+/* ETA drawer */
+const dlg = $('#eta');
+document.querySelectorAll('[data-eta]').forEach(b => b.onclick = () => dlg.showModal());
+$('#eta-close').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+/* ---------- live balancing robot (same model as Kinetica) ---------- */
+const cv = $('#rig'), COL = {};
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
+function readColors() { for (const k of ['bg', 'surface', 'surface-2', 'ink', 'ink-2', 'muted', 'line', 'accent', 'data', 'bad']) { probe.style.color = `var(--${k})`; COL[k] = getComputedStyle(probe).color; } }
+const M = 0.6, m = 0.4, l = 0.18, g = 9.81, bf = 0.1, K = [-10.0, -10.662, -59.617, -7.994], FMAX = 14;
+function deriv(s, u) {
+  const st = Math.sin(s[2]), ct = Math.cos(s[2]), I = m * l * l / 3;
+  const den = (M + m) * (I + m * l * l) - m * m * l * l * ct * ct, F = u - bf * s[1] + m * l * s[3] * s[3] * st;
+  return [s[1], ((I + m * l * l) * F - m * m * l * l * g * st * ct) / den, s[3], (-m * l * ct * F + (M + m) * m * g * l * st) / den];
+}
+const R = { s: [0, 0, 0.03, 0], u: 0, kickT: 0, kickF: 0, lastF: 0, lastDir: 1, fell: 0, pending: false, charge: -1, cam: 0, n: 0, ok: 0, bad: 0, peak: 0 };
+function step(dt) {
+  if (R.fell > 0) { R.fell -= dt; if (R.fell <= 0) { R.s = [0, 0, 0.03, 0]; R.u = 0; R.cam = 0; } return; }
+  const s = R.s, noise = (Math.random() - 0.5) * 0.004;
+  let cmd = -(K[0] * s[0] + K[1] * s[1] + K[2] * (s[2] + noise) + K[3] * s[3]);
+  cmd = Math.max(-FMAX, Math.min(FMAX, cmd));
+  R.u += (cmd - R.u) * Math.min(1, dt / 0.03);
+  let d = 0; if (R.kickT > 0) { d = R.kickF; R.kickT -= dt; }
+  const f = x => deriv(x, R.u + d), k1 = f(s), k2 = f(s.map((v, i) => v + k1[i] * dt / 2)), k3 = f(s.map((v, i) => v + k2[i] * dt / 2)), k4 = f(s.map((v, i) => v + k3[i] * dt));
+  R.s = s.map((v, i) => v + (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) * dt / 6);
+  if (Math.abs(R.s[2]) > 0.9) { R.fell = 1.4; if (R.pending) { R.bad++; R.pending = false; upd(); } }
+  else if (R.pending && R.kickT <= 0 && Math.abs(R.s[2]) < 0.02 && Math.abs(R.s[3]) < 0.1 && Math.abs(R.s[1]) < 0.1) { R.ok++; R.pending = false; upd(); }
+}
+function upd() { $('#k-n').textContent = R.n; $('#k-ok').textContent = R.ok; $('#k-bad').textContent = R.bad; }
+function kick(force, dir) {
+  if (R.fell > 0) return;
+  if (R.pending) { R.pending = false; }
+  R.kickF = force * dir; R.kickT = 0.1; R.lastF = force; R.lastDir = dir; R.showKick = 0.7; R.n++; R.pending = true; upd();
+}
+function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); cv._w = r.width; cv._h = r.height; cv._d = d; draw(); }
+function draw() {
+  if (!cv._w) return;
+  const c = cv.getContext('2d'), w = cv._w, h = cv._h; c.setTransform(cv._d, 0, 0, cv._d, 0, 0);
+  c.fillStyle = COL.surface; c.fillRect(0, 0, w, h);
+  const sc = Math.min(h * 0.72 / 0.46, w / 1.3), gy = h * 0.8, ox = w / 2 - R.cam * sc, X = x => ox + x * sc;
+  c.font = '500 11px "JetBrains Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = COL['surface-2']; c.fillRect(0, gy, w, h - gy);
+  c.strokeStyle = COL.line; c.lineWidth = 1; c.beginPath(); c.moveTo(0, gy + .5); c.lineTo(w, gy + .5); c.stroke();
+  const x0 = R.cam - w / 2 / sc - 0.1, x1 = R.cam + w / 2 / sc + 0.1;
+  for (let x = Math.ceil(x0 * 10) / 10; x < x1; x += 0.1) {
+    const big = Math.abs(Math.round(x * 2) - x * 2) < 1e-6;
+    c.strokeStyle = COL.muted; c.beginPath(); c.moveTo(X(x), gy); c.lineTo(X(x), gy + (big ? 9 : 4)); c.stroke();
+    if (big) { c.fillStyle = COL.muted; c.fillText((Math.abs(x) < 1e-9 ? 0 : x).toFixed(1) + ' m', X(x), gy + 20); }
+  }
+  const x = R.s[0], th = R.s[2], Rw = 0.05, Lb = 2 * l;
+  c.save(); c.translate(ox, gy); c.scale(sc, -sc);
+  c.strokeStyle = COL.muted; c.lineWidth = 1 / sc; c.setLineDash([4 / sc, 5 / sc]); c.beginPath(); c.moveTo(x, Rw); c.lineTo(x, Rw + Lb + 0.05); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = COL.data; c.lineWidth = 1.6 / sc; c.beginPath(); c.arc(x, Rw, 0.2, Math.PI / 2, Math.PI / 2 - th, th > 0); c.stroke();
+  c.save(); c.translate(x, Rw); c.rotate(-th);
+  c.fillStyle = COL['ink-2']; c.beginPath(); c.roundRect(-0.032, 0, 0.064, Lb, 0.01); c.fill();
+  c.fillStyle = COL.ink; c.fillRect(-0.026, Lb - 0.07, 0.052, 0.058);
+  c.fillStyle = COL.accent; c.fillRect(-0.012, 0.055, 0.024, 0.016);
+  c.restore();
+  c.fillStyle = COL.ink; c.beginPath(); c.arc(x, Rw, Rw, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = COL.surface; c.lineWidth = 0.006; const wa = -x / Rw;
+  c.beginPath(); for (let i = 0; i < 3; i++) { const a = wa + i * Math.PI * 2 / 3; c.moveTo(x, Rw); c.lineTo(x + Math.cos(a) * Rw * .8, Rw + Math.sin(a) * Rw * .8); } c.stroke();
+  c.fillStyle = COL.accent; c.beginPath(); c.arc(x, Rw, 0.011, 0, Math.PI * 2); c.fill();
+  c.restore();
+  const cy = gy - Rw * sc;
+  if (R.showKick > 0) {
+    const dir = R.lastDir, ax = X(x) - dir * (Rw * sc + 12), len = 16 + R.lastF * 3;
+    c.strokeStyle = c.fillStyle = COL.accent; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(ax - dir * len, cy); c.lineTo(ax - dir * 6, cy); c.stroke();
+    c.beginPath(); c.moveTo(ax, cy); c.lineTo(ax - dir * 10, cy - 6); c.lineTo(ax - dir * 10, cy + 6); c.closePath(); c.fill();
+    c.font = '600 12px "JetBrains Mono", monospace'; c.fillText(`${R.lastF.toFixed(0)} N`, ax - dir * (len / 2 + 4), cy - 16);
+  }
+  if (R.charge >= 0) {
+    const f = chargeForce(), bw = Math.min(180, w * 0.5);
+    c.fillStyle = COL['surface-2']; c.fillRect(w / 2 - bw / 2, 16, bw, 8); c.fillStyle = COL.accent; c.fillRect(w / 2 - bw / 2, 16, bw * (f - 4) / 14, 8);
+    c.fillStyle = COL.ink; c.font = '600 12px "JetBrains Mono", monospace'; c.fillText(`release: ${f.toFixed(0)} N kick`, w / 2, 38);
+  }
+  if (R.fell > 0) { c.fillStyle = COL.bad; c.font = '700 14px "JetBrains Mono", monospace'; c.fillText('FELL OVER · RESETTING', w / 2, 28); }
+  $('#rig-tilt').textContent = `tilt ${(th * 180 / Math.PI).toFixed(1)}°`;
+}
+const chargeForce = () => 4 + 14 * Math.min(1, (performance.now() - R.charge) / 1200);
+cv.addEventListener('pointerdown', e => { R.charge = performance.now(); const r = cv.getBoundingClientRect(); const rx = cv._w / 2 + (R.s[0] - R.cam) * Math.min(cv._h * 0.72 / 0.46, cv._w / 1.3); R.chargeDir = (e.clientX - r.left) < rx ? 1 : -1; cv.setPointerCapture(e.pointerId); });
+const release = () => { if (R.charge < 0) return; const f = chargeForce(); R.charge = -1; kick(f, R.chargeDir); };
+cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', () => { R.charge = -1; });
+$('#kick').onclick = () => kick(8 + Math.round(Math.random() * 6), Math.random() < .5 ? -1 : 1);
+let vis = true; new IntersectionObserver(es => vis = es[0].isIntersecting).observe(cv);
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (vis && !document.hidden) {
+    let n = Math.max(1, Math.round(dt / 0.005)); while (n--) step(0.005);
+    if (R.showKick > 0) R.showKick -= dt;
+    R.cam += (R.s[0] - R.cam) * Math.min(1, dt * 3);
+    draw();
+  }
+  requestAnimationFrame(loop);
+}
+new ResizeObserver(size).observe(cv);
+
+/* theme */
+const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+try { const t = localStorage.getItem('ks-theme'); if (t) root.dataset.theme = t; } catch (e) {}
+readColors();
+$('#theme').onclick = () => { root.dataset.theme = isDark() ? 'light' : 'dark'; try { localStorage.setItem('ks-theme', root.dataset.theme); } catch (e) {} readColors(); draw(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); draw(); });
+if (REDUCED) { R.s = [0, 0, 0, 0]; }
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
