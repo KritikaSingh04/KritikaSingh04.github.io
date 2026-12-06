@@ -1,12 +1,6 @@
-<div align="center">
 
-```
-  [o_o]
-  /|_|\
-   d b
-```
 
-# hi, I'm Kritika
+# Hi, I'm Kritika
 
 **I build things, simulate them, then try to break them.**
 
